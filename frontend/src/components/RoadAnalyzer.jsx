@@ -261,13 +261,13 @@ const RoadAnalyzer = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <FileImage className="w-5 h-5 text-blue-600" />
-                <span className="font-medium">Processing road images...</span>
+                <span className="font-medium">Processing road images with computer vision...</span>
               </div>
-              <Progress value={65} className="h-2" />
+              <Progress value={analysisProgress} className="h-2" />
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600">
-                <div>✓ Detecting cracks and fissures</div>
-                <div>✓ Identifying potholes</div>
-                <div>⏳ Analyzing surface texture</div>
+                <div>{analysisProgress > 20 ? '✓' : '⏳'} Converting images</div>
+                <div>{analysisProgress > 40 ? '✓' : '⏳'} Detecting defects</div>
+                <div>{analysisProgress > 80 ? '✓' : '⏳'} Generating report</div>
               </div>
             </div>
           </CardContent>
