@@ -234,7 +234,7 @@ const RoadAnalyzer = () => {
           <div className="flex justify-center pt-4">
             <Button
               onClick={analyzeRoad}
-              disabled={isAnalyzing}
+              disabled={selectedImages.length < 1 || isAnalyzing}
               size="lg"
               className="px-8"
             >
@@ -246,7 +246,7 @@ const RoadAnalyzer = () => {
               ) : (
                 <>
                   <BarChart3 className="w-5 h-5 mr-2" />
-                  Analyze Road Quality
+                  Analyze Road Quality ({selectedImages.length} image{selectedImages.length !== 1 ? 's' : ''})
                 </>
               )}
             </Button>
