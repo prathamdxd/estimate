@@ -191,7 +191,7 @@ const RoadAnalyzer = () => {
           <div className="flex justify-center pt-4">
             <Button
               onClick={analyzeRoad}
-              disabled={selectedImages.length < 10 || isAnalyzing}
+              disabled={isAnalyzing}
               size="lg"
               className="px-8"
             >
