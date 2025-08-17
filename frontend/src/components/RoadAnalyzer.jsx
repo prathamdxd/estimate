@@ -52,10 +52,14 @@ const RoadAnalyzer = () => {
   const analyzeRoad = async () => {
     if (selectedImages.length < 10) {
       toast({
-        title: "Insufficient images",
-        description: "Please upload at least 10 images for accurate analysis",
-        variant: "destructive"
+        title: "Demo Mode: Showing Mock Results",
+        description: "In full version, 10+ images are required. Showing demo analysis...",
+        variant: "default"
       });
+      // Show mock results for demo
+      setTimeout(() => {
+        setAnalysisResult(mockRoadAnalysis.session_1);
+      }, 1000);
       return;
     }
 
