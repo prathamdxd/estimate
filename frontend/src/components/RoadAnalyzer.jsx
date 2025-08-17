@@ -4,13 +4,18 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Progress } from './ui/progress';
 import { AlertCircle, Upload, Camera, CheckCircle, AlertTriangle, XCircle, FileImage, Trash2, BarChart3 } from 'lucide-react';
-import { mockRoadAnalysis, roadCategories, defectTypes } from '../mock';
+import { roadCategories, defectTypes } from '../mock';
 import { useToast } from '../hooks/use-toast';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const RoadAnalyzer = () => {
   const [selectedImages, setSelectedImages] = useState([]);
   const [analysisResult, setAnalysisResult] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
   const fileInputRef = useRef(null);
   const { toast } = useToast();
 
@@ -49,31 +54,69 @@ const RoadAnalyzer = () => {
     });
   };
 
+  const convertToBase64 = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
   const analyzeRoad = async () => {
-    if (selectedImages.length < 10) {
+    if (selectedImages.length < 1) {
       toast({
-        title: "Demo Mode: Showing Mock Results",
-        description: "In full version, 10+ images are required. Showing demo analysis...",
-        variant: "default"
+        title: "No images selected",
+        description: "Please upload at least 1 image for analysis",
+        variant: "destructive"
       });
-      // Show mock results for demo
-      setTimeout(() => {
-        setAnalysisResult(mockRoadAnalysis.session_1);
-      }, 1000);
       return;
     }
 
     setIsAnalyzing(true);
+    setAnalysisProgress(0);
     
-    // Simulate processing time
-    setTimeout(() => {
-      setAnalysisResult(mockRoadAnalysis.session_1);
-      setIsAnalyzing(false);
+    try {
+      // Convert images to base64
+      setAnalysisProgress(20);
+      
+      const imageData = await Promise.all(
+        selectedImages.map(async (img) => ({
+          filename: img.name,
+          data: await convertToBase64(img.file)
+        }))
+      );
+      
+      setAnalysisProgress(40);
+      
+      // Send to API
+      const response = await axios.post(`${API}/analyze-road`, {
+        session_id: `session_${Date.now()}`,
+        images: imageData
+      });
+      
+      setAnalysisProgress(80);
+      
+      // Process results
+      setAnalysisResult(response.data);
+      setAnalysisProgress(100);
+      
       toast({
         title: "Analysis Complete",
-        description: "Road quality assessment has been completed successfully",
+        description: `Road quality classified as: ${response.data.overall_assessment.majority_category}`,
       });
-    }, 3000);
+      
+    } catch (error) {
+      console.error('Analysis failed:', error);
+      toast({
+        title: "Analysis Failed",
+        description: error.response?.data?.detail || "Failed to analyze road images. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsAnalyzing(false);
+      setAnalysisProgress(0);
+    }
   };
 
   const clearAll = () => {
